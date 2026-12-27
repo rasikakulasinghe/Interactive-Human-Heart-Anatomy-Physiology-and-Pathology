@@ -125,6 +125,24 @@ function run(preset, state = {}) {
   return { preset, rate, rr: 60000 / rate, pr: pr * 1000, ...made, split: made.right.events.slClose - made.left.events.slClose };
 }
 
+// The phases of one side of the heart as [key, start, end] in ms. Ends can run past the end of the beat.
+// Rapid ejection ends at peak ventricular pressure. Early filling ends when flow has almost stopped; at fast rates it never
+// does, so there is no diastasis and the next atrial contraction joins on.
+function phases(b) {
+  const e = b.events, m = b.m, top = peak(b, 'pv', e.slOpen, e.slClose)[1], atrial = Math.min(50, e.avClose * .3), next = b.rr + atrial;
+  let still = m.e[1]; while (still < next && at(b, 'qin', still) > .12 * m.e[0]) still += 2;
+  const list = [['atrial', atrial, e.avClose], ['contraction', e.avClose, e.slOpen], ['rapid', e.slOpen, top], ['reduced', top, e.slClose], ['relaxation', e.slClose, e.avOpen], ['filling', e.avOpen, Math.min(still, next)], ['diastasis', still, next]];
+  return list.filter(p => p[2] - p[1] >= 4);
+}
+const phaseAt = (list, rr, ms) => list.find(p => (ms >= p[1] && ms < p[2]) || (ms + rr >= p[1] && ms + rr < p[2])) || list[0];
+
+// How far a valve is open, 0 to 1, with leaflets taking `width` ms to move.
+function valve(b, kind, ms, width = 24) {
+  const [from, to] = kind === 'av' ? [b.events.avOpen - b.rr, b.events.avClose] : [b.events.slOpen, b.events.slClose], s = x => { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); };
+  let v = 0; for (const t of [ms, ms - b.rr, ms + b.rr]) if (t >= from && t <= to + width) v = Math.max(v, Math.min(s((t - from) / width), 1 - s((t - to) / width)));
+  return v;
+}
+
 // Schematic ECG in millivolts-like units.
 const bump = (t, m, s, a) => a * Math.exp(-(((t - m) / s) ** 2));
 function ecg(beat, ms) {
@@ -132,6 +150,6 @@ function ecg(beat, ms) {
   return one(ms) + one(ms - beat.rr) + one(ms + beat.rr);
 }
 
-root.CycleModel = { run, side, measure, at, ecg, systole };
+root.CycleModel = { run, at, ecg, phases, phaseAt, valve };
 if (typeof module !== 'undefined') module.exports = root.CycleModel;
 })(typeof window === 'undefined' ? globalThis : window);
