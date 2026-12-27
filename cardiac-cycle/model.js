@@ -34,7 +34,7 @@ function table(n, onset, up, down, m1, m2, rr, relax = 1) {
 // One side of the heart. p: parameters from presets.js. Returns curves for the last beat.
 function side(p, rate, own, pr) {
   const rr = 60 / rate, n = Math.round(rr / DT), k = systoleScale(rate, own), onset = pr + p.delay;
-  const ev = table(n, onset, p.up * k, p.down * k, p.m1, p.m2, rr, p.relax), kA = p.aT * Math.sqrt(k), ea = table(n, .045 * kA, .07 * kA, .12 * kA, 1.9, 9, rr);
+  const ev = table(n, onset, p.up * k, p.down * k, p.m1, p.m2, rr, p.relax), kA = p.aT * Math.sqrt(k), ea = table(n, (p.aO ?? .045) * kA, .07 * kA, .12 * kA, 1.9, 9, rr);
   let V = 110, A = 60, Q = 0, O = 0, C = p.start, av = true, sl = false, avIn = false;
   const every = Math.round(STEP / DT), out = { t: [], pv: [], pa: [], part: [], v: [], va: [], qin: [], qout: [] };
   const events = {}; let last = 0, Pv = 0, up = 0, down = 0, upAt = 0, downAt = 0, inflow = 0;
@@ -89,12 +89,15 @@ function measure(b, p, size, rate, qrs) {
   // waves of atrial pressure
   r.a = peak(b, 'pa', 40, e.avClose); r.c = peak(b, 'pa', e.avClose, e.slOpen + 25); r.v = peak(b, 'pa', e.slOpen + 90, e.avOpen + 25);
   r.x = peak(b, 'pa', r.c[1], r.v[1], -1); r.y = peak(b, 'pa', r.v[1], b.rr + 40, -1);
-  // early and atrial filling. When they run together there is no trough to separate them.
-  const end = b.rr; r.aw = peak(b, 'qin', 45, e.avClose); r.e = [0, e.avOpen]; for (let m = e.avOpen; m < end + 60; m += 2) { const v = at(b, 'qin', m); if (v > r.e[0]) r.e = [v, m]; } let low = Infinity, lowAt = 0;
-  for (let m = r.e[1]; m <= end + r.aw[1]; m += 4) { const v = at(b, 'qin', m); if (v < low) { low = v; lowAt = m; } }
-  r.fused = low > .3 * r.aw[0]; r.ea = r.e[0] / r.aw[0]; r.trough = lowAt;
-  let still = 0; for (let m = r.e[1]; m <= end + r.aw[1]; m += 2) if (at(b, 'qin', m) < .12 * r.e[0]) still += 2; r.diastasis = still;
-  let late = 0, all = 0; for (let m = e.avOpen; m < end + e.avClose; m += 2) { const v = at(b, 'qin', m); all += v; if (m >= Math.max(lowAt, end + 30)) late += v; } r.atrialShare = late / all * 100;
+  // early and atrial filling: E is the first peak after the valve opens, A is the last one before it shuts.
+  // When they have run together completely there is only one peak, and E/A cannot be read.
+  const end = b.rr, q = m => at(b, 'qin', m), tops = []; for (let m = e.avOpen + 4; m < end + e.avClose - 4; m += 2) if (q(m) > q(m - 2) && q(m) >= q(m + 2)) tops.push([q(m), m]);
+  const big = Math.max(...tops.map(p => p[0])), real = tops.filter(p => p[0] > .1 * big), first = real[0] || [0, e.avOpen], final = real.length > 1 ? real.at(-1) : null;
+  r.e = first; r.single = !final; r.aw = final ? [final[0], final[1] - end] : [NaN, NaN]; r.ea = final ? r.e[0] / final[0] : NaN;
+  let low = Infinity, lowAt = end; if (final) for (let m = first[1]; m <= final[1]; m += 2) if (q(m) < low) { low = q(m); lowAt = m; }
+  r.fused = !final || low > .5 * Math.min(first[0], final[0]);
+  let still = 0; for (let m = r.e[1]; m <= (final ? final[1] : end); m += 2) if (q(m) < .25 * r.e[0]) still += 2; r.diastasis = still;
+  let late = 0, all = 0; for (let m = e.avOpen; m < end + e.avClose; m += 2) { const v = at(b, 'qin', m); all += v; if (final && m >= lowAt) late += v; } r.atrialShare = final ? late / all * 100 : NaN;
   // pressure-volume loop
   r.esp = at(b, 'pv', e.slClose); r.ea2 = r.esp / r.sv; r.ees = p.ees / size; r.v0 = p.v0 * size; let w = 0; for (let i = 0; i < t.length; i++) { const j = (i + 1) % t.length; w -= (c.pv[i] + c.pv[j]) / 2 * (c.v[j] - c.v[i]); } r.work = w * size;
   // supply and demand of oxygen: areas in mmHg x s
@@ -126,13 +129,13 @@ function run(preset, state = {}) {
 }
 
 // The phases of one side of the heart as [key, start, end] in ms. Ends can run past the end of the beat.
-// Rapid ejection ends at peak ventricular pressure. Early filling ends when flow has almost stopped; at fast rates it never
+// Rapid ejection ends at peak ventricular pressure. Early filling ends when flow has fallen to a quarter of its peak; at fast rates it never
 // does, so there is no diastasis and the next atrial contraction joins on.
 function phases(b) {
   const e = b.events, m = b.m, top = peak(b, 'pv', e.slOpen, e.slClose)[1], atrial = Math.min(50, e.avClose * .3), next = b.rr + atrial;
-  let still = m.e[1]; while (still < next && at(b, 'qin', still) > .12 * m.e[0]) still += 2;
+  let still = m.e[1]; while (still < next && at(b, 'qin', still) > .25 * m.e[0]) still += 2;
   const list = [['atrial', atrial, e.avClose], ['contraction', e.avClose, e.slOpen], ['rapid', e.slOpen, top], ['reduced', top, e.slClose], ['relaxation', e.slClose, e.avOpen], ['filling', e.avOpen, Math.min(still, next)], ['diastasis', still, next]];
-  return list.filter(p => p[2] - p[1] >= 4);
+  return list.filter(p => p[2] - p[1] >= 2);
 }
 const phaseAt = (list, rr, ms) => list.find(p => (ms >= p[1] && ms < p[2]) || (ms + rr >= p[1] && ms + rr < p[2])) || list[0];
 

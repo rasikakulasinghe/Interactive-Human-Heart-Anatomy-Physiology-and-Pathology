@@ -8,7 +8,7 @@ else start();
 
 function start() {
 const { S, F, dot, add } = E;
-let sel = null, scene = 'whole', view = 'Anterior', labelsOn = true, cut = null, playing = false, tm = 0, rate = 75, quiz = null, dirty = true, drag = null, settle = 0, fly = null, tab = 'parts', beating = false;
+let sel = null, scene = 'whole', view = 'Anterior', labelsOn = true, cut = null, quiz = null, dirty = true, drag = null, settle = 0, fly = null, tab = 'parts';
 const touch = () => { dirty = true; };
 
 // ---------- colours for the 17 segments: base, mid and apical rings share hues round the wall
@@ -147,7 +147,7 @@ const cv = $('gl'), ptr = new Map(); let moved = 0, pinch = 0;
 cv.onpointerdown = e => { cv.setPointerCapture(e.pointerId); ptr.set(e.pointerId, [e.clientX, e.clientY]); if (ptr.size === 1) moved = 0; else moved = 99; pinch = 0; fly = null; $('tip').hidden = true; };
 cv.onpointermove = e => {
   const p = ptr.get(e.pointerId);
-  if (!p) { if (!playing && !quiz && e.pointerType === 'mouse' && !fly && !dirty) hover(e); return; }
+  if (!p) { if (!K.playing && !quiz && e.pointerType === 'mouse' && !fly && !dirty) hover(e); return; }
   const dx = e.clientX - p[0], dy = e.clientY - p[1]; moved += Math.abs(dx) + Math.abs(dy);
   if (ptr.size === 2) { const o = [...ptr].find(q => q[0] !== e.pointerId)[1], d = Math.hypot(e.clientX - o[0], e.clientY - o[1]); if (pinch) zoom(pinch / d); pinch = d; pan(dx / 2, dy / 2); }
   else if (moved > 4) { if (e.shiftKey || e.buttons & 6) pan(dx, dy); else { S.cam.az -= dx * .4; S.cam.el = Math.max(-89, Math.min(89, S.cam.el + dy * .4)); } if (view) { view = null; marks(); } }
@@ -165,7 +165,7 @@ const SHORT = { pm1: 'Papillary muscle, septal side', pm2: 'Papillary muscle, la
 function clearLabels() { if ($('labels').firstChild) { $('labels').textContent = ''; $('leads').textContent = ''; } }
 const bump = () => { settle = performance.now() + 160; };
 function label() {
-  settle = 0; clearLabels(); if (!labelsOn || playing || fly || quiz && !quiz.done) return; const m = E.idmap(); if (!m) return;
+  settle = 0; clearLabels(); if (!labelsOn || K.playing || fly || quiz && !quiz.done) return; const m = E.idmap(); if (!m) return;
   const W = m.W, H = m.H, st = {}; let x0 = W, x1 = 0;
   for (let y = 0; y < H; y += 2) for (let X = 0; X < W; X += 2) { const id = m.b[(y * W + X) * 4]; if (id) { const s = st[id] ??= [0, 0, 0]; s[0]++; s[1] += X; s[2] += y; if (X < x0) x0 = X; if (X > x1) x1 = X; } }
   for (const id in st) { const s = st[id]; s[1] /= s[0]; s[2] /= s[0]; s[3] = 1e9; }
@@ -186,37 +186,54 @@ function label() {
   }); $('leads').innerHTML = svg;
 }
 
-// ---------- heartbeat, times in ms at 75 beats per minute
-const at = (c, t) => { for (let i = 1; i < c.length; i++) if (t <= c[i][0]) { const [a, v] = c[i - 1], [b, w] = c[i], u = (t - a) / (b - a); return v + (w - v) * u * u * (3 - 2 * u); } return c.at(-1)[1]; };
-const VOL = [[0, 112], [60, 112], [180, 120], [250, 120], [340, 78], [430, 57], [510, 50], [590, 50], [650, 84], [705, 105], [800, 112]];
-const LVP = [[0, 7], [120, 11], [200, 10], [250, 80], [350, 119], [400, 120], [470, 107], [510, 94], [550, 36], [592, 6], [640, 4], [800, 7]];
-const AOP = [[0, 84], [250, 80], [352, 117], [404, 118], [505, 97], [522, 92], [548, 97], [800, 84]];
-const ga = (t, m, s, a) => a * Math.exp(-(((t - m) / s) ** 2)), ecg = t => ga(t, 50, 24, .16) + ga(t, 172, 7, -.12) + ga(t, 190, 9, 1) + ga(t, 210, 8, -.24) + ga(t, 440, 46, .3);
-const PH = [[0, 'Diastasis', 'Filling has almost stopped. The mitral and tricuspid valves are still open. The P wave is starting.'], [60, 'Atrial contraction', 'The atria contract and add the last part of ventricular filling, about a fifth at rest. This is lost in atrial fibrillation.'], [200, 'Isovolumetric contraction', 'The ventricles contract. The mitral and tricuspid valves close (first heart sound). All four valves are shut, so volume is fixed while pressure climbs.'], [250, 'Rapid ejection', 'Left ventricular pressure passes aortic pressure and the aortic and pulmonary valves open. Volume falls quickly.'], [360, 'Reduced ejection', 'Flow slows as the ventricles begin to repolarise, seen as the T wave.'], [510, 'Isovolumetric relaxation', 'The aortic and pulmonary valves close (second heart sound). All valves are shut again while pressure falls.'], [590, 'Rapid filling', 'The mitral and tricuspid valves open and blood stored in the atria drops into the ventricles. A third heart sound falls here.'], [705, 'Diastasis', 'Filling slows to a trickle. This phase shortens most when the heart rate rises, which also shortens coronary flow time.']];
+// ---------- heartbeat: the clock and the model behind it are in cardiac-cycle/
+const K = window.CycleClock, CM = window.CycleModel, ADULT = window.CYCLE_PRESETS.adult;
 const step = (a, b, t) => { t = Math.max(0, Math.min(1, (t - a) / (b - a))); return t * t * (3 - 2 * t); };
 function pose() {
-  const v = (120 - at(VOL, tm)) / 70; S.beat = [v, step(60, 130, tm) * (1 - step(175, 260, tm)), 0, 0];
-  S.morph = [step(192, 222, tm) * (1 - step(585, 615, tm)), step(248, 272, tm) * (1 - step(498, 520, tm))]; S.t = tm / 1000; beating = true; touch(); cursor();
+  const h = K.heart, t = K.tm, L = h.left, n = K.normal.left.m, close = L.events.avClose;
+  // wall motion follows the volume of the left ventricle, measured against the normal beat for this age
+  const v = (n.edv - CM.at(L, 'v', t) * L.size) / n.sv, start = Math.min(50, close * .3), atrial = step(start, start + 60, t) * (1 - step(close - 20, close + 60, t));
+  S.beat = [Math.max(-.2, Math.min(1.35, v)), atrial, 0, 0];
+  S.morph = [1 - CM.valve(L, 'av', t), CM.valve(L, 'sl', t), 1 - CM.valve(h.right, 'av', t), CM.valve(h.right, 'sl', t)];
+  S.t = t / 1000 * 160 / h.pr; touch();
 }
-let ph = -1; function cursor() {
-  let i = 0; PH.forEach((p, j) => { if (tm >= p[0]) i = j; }); if (i !== ph) { ph = i; $('phase').textContent = PH[i][1]; $('phasenote').textContent = PH[i][2]; }
-  $('time').value = tm; const c = $('cur'); if (c) { const X = 8 + tm / 800 * (cw - 16); c.setAttribute('x1', X); c.setAttribute('x2', X); }
+let ph = null; function cursor() {
+  const k = K.phase(); if (k !== ph) { ph = k; const p = window.CYCLE_PHASES[k]; $('phase').textContent = p.name; $('phasenote').textContent = K.fill(p.basic); }
+  $('time').value = K.tm; const c = $('cur'); if (c) { const X = 8 + K.tm / K.heart.rr * (cw - 16); c.setAttribute('x1', X); c.setAttribute('x2', X); }
 }
 let cw = 340; function chart() {
-  const el = $('chart'); cw = el.clientWidth || cw; const X = t => 8 + t / 800 * (cw - 16), path = (f, y0, y1, lo, hi) => { let d = ''; for (let t = 0; t <= 800; t += 4) d += (t ? 'L' : 'M') + X(t).toFixed(1) + ',' + (y1 - (f(t) - lo) / (hi - lo) * (y1 - y0)).toFixed(1); return d; };
-  let s = PH.slice(1, 7).map((p, i) => i % 2 ? '' : `<rect x="${X(p[0])}" y="0" width="${X(PH[i + 2][0]) - X(p[0])}" height="270"/>`).join('');
-  s += `<path d="${path(ecg, 8, 58, -.25, 1)}"/><path d="${path(t => at(AOP, t), 84, 172, 0, 125)}" class="aorta"/><path d="${path(t => at(LVP, t), 84, 172, 0, 125)}" class="lv"/><path d="${path(t => at(VOL, t), 200, 256, 40, 125)}" class="vol"/>`;
-  s += `<text x="${X(560)}" y="28">ECG</text><text x="${X(590)}" y="104" class="aorta">Aorta</text><text x="${X(610)}" y="164" class="lv">Left ventricle</text><text x="${X(8)}" y="193" class="vol">Volume 120 → 50 ml</text><text x="${X(214)}" y="268" text-anchor="middle">S1</text><text x="${X(518)}" y="268" text-anchor="middle">S2</text><line id="cur" y1="0" y2="270" stroke-width="1.5"/>`;
+  const el = $('chart'), h = K.heart, rr = h.rr, b = h.left, e = b.events; cw = el.clientWidth || cw;
+  const X = t => 8 + t / rr * (cw - 16), path = (f, y0, y1, lo, hi) => { let d = ''; for (let t = 0; t <= rr; t += 4) d += (t ? 'L' : 'M') + X(t).toFixed(1) + ',' + (y1 - (f(t) - lo) / (hi - lo) * (y1 - y0)).toFixed(1); return d; }, on = k => t => CM.at(b, k, t);
+  let s = K.list.map((p, i) => { const from = Math.min(rr, p[1]), to = Math.min(rr, p[2]); return i % 2 ? '' : `<rect x="${X(from)}" y="0" width="${X(to) - X(from)}" height="270"/>`; }).join('');
+  s += `<path d="${path(t => CM.ecg(h, t), 8, 58, -.25, 1)}"/><path d="${path(on('part'), 84, 172, 0, 150)}" class="aorta"/><path d="${path(on('pv'), 84, 172, 0, 150)}" class="lv"/><path d="${path(on('v'), 200, 256, 40, 140)}" class="vol"/>`;
+  s += `<text x="${X(rr * .7)}" y="28">ECG</text><text x="${X(rr * .74)}" y="104" class="aorta">Aorta</text><text x="${X(rr * .76)}" y="164" class="lv">Left ventricle</text><text x="8" y="193" class="vol">Volume ${b.m.edv.toFixed(0)} → ${b.m.esv.toFixed(0)} ml</text><text x="${X(e.avClose)}" y="268" text-anchor="middle">S1</text><text x="${X(e.slClose)}" y="268" text-anchor="middle">S2</text><line id="cur" y1="0" y2="270" stroke-width="1.5"/>`;
   el.innerHTML = s; cursor();
 }
-const scrub = e => { const r = $('chart').getBoundingClientRect(); play(false); tm = Math.max(0, Math.min(799, (e.clientX - r.left - 8) / (r.width - 16) * 800)); pose(); clearLabels(); bump(); };
+const moved2 = () => { clearLabels(); bump(); };
+const scrub = e => { const r = $('chart').getBoundingClientRect(); if (K.playing) K.play(false); K.seek(Math.max(0, Math.min(K.heart.rr - 1, (e.clientX - r.left - 8) / (r.width - 16) * K.heart.rr))); };
 $('chart').onpointerdown = e => { $('chart').setPointerCapture(e.pointerId); scrub(e); }; $('chart').onpointermove = e => { if (e.buttons) scrub(e); };
-$('time').oninput = e => { play(false); tm = +e.target.value; pose(); clearLabels(); bump(); };
-$('rate').value = rate; $('rate').oninput = e => { rate = +e.target.value; $('ratev').textContent = rate + ' per minute'; };
-function play(on) { playing = on; $('play').textContent = on ? 'Pause' : 'Play'; $('play2').setAttribute('aria-pressed', on); $('tip').hidden = true; clearLabels(); if (!on) bump(); touch(); }
-function rest() { play(false); tm = 0; beating = false; S.beat = [0, 0, 0, 0]; S.morph = [0, 0]; S.t = -1; cursor(); touch(); }
-$('play').onclick = () => play(!playing); $('play2').onclick = () => playing ? rest() : play(true); $('rest').onclick = rest;
-document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { const k = b.dataset.look; stopQuiz(); select(null); if (PL[k]) { setScene('whole', {}, true); setCut(k); } else setScene(k); play(true); });
+$('time').oninput = e => { const t = +e.target.value; if (K.playing) K.play(false); K.seek(t); };
+$('rate').oninput = e => K.set(ADULT, { rate: +e.target.value });
+K.on(what => {
+  if (what === 'heart') { $('time').max = Math.floor(K.heart.rr - 1); $('rate').value = K.heart.rate; $('ratev').textContent = K.heart.rate + ' per minute'; ph = null; if (tab === 'beat') chart(); }
+  if (what === 'play') { const on = K.playing; $('play').textContent = on ? 'Pause' : 'Play'; $('play2').setAttribute('aria-pressed', on); $('tip').hidden = true; clearLabels(); if (!on) bump(); touch(); return; }
+  pose(); cursor(); if (!K.playing) moved2();
+});
+const play = on => K.play(on);
+function rest() { K.play(false); K.seek(0); S.beat = [0, 0, 0, 0]; S.morph = [0, 0, 0, 0]; S.t = -1; touch(); }
+$('play').onclick = () => play(!K.playing); $('play2').onclick = () => K.playing ? rest() : play(true); $('rest').onclick = rest;
+function look(k) { stopQuiz(); select(null); if (PL[k]) { setScene('whole', {}, true); setCut(k); } else setScene(k); for (const b of $('looks').children) b.setAttribute('aria-pressed', b.dataset.look === k); }
+document.querySelectorAll('[data-look]').forEach(b => b.onclick = () => { look(b.dataset.look); if (!document.body.classList.contains('cycle')) play(true); });
+
+// ---------- the two sections: exploring the heart, and the cardiac cycle
+function section(cycle) {
+  if (cycle === document.body.classList.contains('cycle')) return;
+  document.body.classList.toggle('cycle', cycle); $('cycle').hidden = !cycle; stopQuiz(); select(null);
+  for (const b of $('sections').children) { if ((b.dataset.go === 'cycle') === cycle) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); }
+  if (cycle) { look('ch4'); K.seek(K.tm); play(!still); } else { K.speed = 1; K.set(ADULT); rest(); setScene('whole'); info(); }
+  document.querySelector('aside').scrollTop = 0; scrollTo(0, 0);
+}
+const route = () => section(location.hash === '#cardiac-cycle'); addEventListener('hashchange', route);
 
 // ---------- quiz
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -254,18 +271,18 @@ const sizeRo = new ResizeObserver(() => { clearLabels(); bump(); touch(); if (ta
 document.fonts?.ready.then(bump);
 function stepFly(dt) { if (!fly) return; fly.t = Math.min(1, fly.t + dt / 750); const u = fly.t, e = u * u * (3 - 2 * u), { a, b } = fly, m = k => a[k] + (b[k] - a[k]) * e; Object.assign(S.cam, { az: m('az'), el: m('el'), dist: m('dist'), pan: [m('px'), m('py')] }); if (fly.t >= 1) { fly = null; bump(); } touch(); }
 let last = performance.now(); function frame(now) {
-  const dt = Math.min(60, now - last); last = now; stepFly(dt);
-  if (playing) { tm = (tm + dt * rate / 75) % 800; pose(); }
+  const dt = Math.min(250, now - last); last = now; stepFly(dt);
+  K.step(dt);
   if (dirty) { dirty = false; E.render(); }
   if (settle && now > settle && !fly && !ptr.size) label();
   requestAnimationFrame(frame);
 }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); $('wait').hidden = false; $('wait').textContent = 'The graphics were interrupted. Reload the page to continue.'; });
 
-quizHome(); cuts(); cursor(); theme();
-const boot = d => { setScene(SCENES[d.scene] ? d.scene : 'whole', d.cam || {}, true); if (d.cut && PL[d.cut]) setCut(d.cut, true); if (by.has(d.sel)) select(d.sel); show(TABS.includes(d.tab) ? d.tab : 'parts'); info(); $('wait').hidden = true; requestAnimationFrame(frame); };
+quizHome(); cuts(); $('time').max = Math.floor(K.heart.rr - 1); cursor(); theme();
+const boot = d => { setScene(SCENES[d.scene] ? d.scene : 'whole', d.cam || {}, true); if (d.cut && PL[d.cut]) setCut(d.cut, true); if (by.has(d.sel)) select(d.sel); show(TABS.includes(d.tab) ? d.tab : 'parts'); info(); route(); $('wait').hidden = true; requestAnimationFrame(frame); };
 const hot = window.claude?.hot; hot?.snapshot?.(() => ({ scene, cam: { ...S.cam }, cut: cut?.k, sel, tab }));
 if (hot?.ready) hot.ready(boot); else boot(hot?.data ?? {});
-window.HEART = { E, S, setScene, setCut, setView, select, play, show, pose: t => { tm = t; pose(); } };
+window.HEART = { E, S, setScene, setCut, setView, select, play, show, pose: t => K.seek(t), section };
 }
 }

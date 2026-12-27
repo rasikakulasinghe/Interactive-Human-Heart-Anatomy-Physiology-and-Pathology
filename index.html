@@ -8,6 +8,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:wght@600;700&family=Alegreya+Sans:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cardiac-cycle/cycle.css">
 <link rel="icon" href="logo/favicon.ico" sizes="32x32">
 <link rel="icon" href="logo/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="logo/apple-touch-icon.png">
@@ -27,6 +28,9 @@
     <button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">−</button>
     <button id="lab" aria-pressed="true">Labels</button><button id="play2" aria-pressed="false">Beat</button>
   </div>
+  <div id="looks" class="scroll" role="group" aria-label="Part of the heart to watch">
+    <button data-look="ch4">Four-chamber</button><button data-look="sax">Short axis</button><button data-look="top">Valves from above</button><button data-look="conduction">Conduction</button>
+  </div>
   <div id="views" class="scroll" role="group" aria-label="Viewpoint"></div>
 </main>
 <aside>
@@ -42,6 +46,8 @@
       <label><input type="radio" name="mode" value="dark">Dark</label>
       <label><input type="radio" name="mode" value="auto">Match device</label></fieldset>
   </section>
+  <div id="sections" role="navigation" aria-label="Sections"><a href="#explore" data-go="explore" aria-current="page">Explore the heart</a><a href="#cardiac-cycle" data-go="cycle">Cardiac cycle</a></div>
+  <section id="cycle" aria-label="Cardiac cycle" hidden></section>
   <section id="info" aria-live="polite"></section>
   <nav role="tablist" aria-label="Tools">
     <button role="tab" id="t-parts" aria-controls="parts">Structures</button>
@@ -70,9 +76,10 @@
     <h2 id="phase"></h2><p id="phasenote"></p>
     <svg id="chart" role="img" aria-label="ECG, left ventricular and aortic pressure, and left ventricular volume over one heartbeat"></svg>
     <label for="time">Step through one beat</label><input id="time" type="range" min="0" max="799" value="0">
-    <label for="rate">Heart rate <output id="ratev">75 per minute</output></label><input id="rate" type="range" min="20" max="140" value="50">
+    <label for="rate">Heart rate <output id="ratev">75 per minute</output></label><input id="rate" type="range" min="45" max="150" value="75">
     <div class="grid"><button data-look="ch4">Watch in four-chamber</button><button data-look="sax">Watch in short axis</button><button data-look="top">Watch the valves</button><button data-look="conduction">Watch conduction</button></div>
-    <p class="small">Curves are typical adult values at 75 beats per minute. Wall and valve motion is a teaching animation applied to a still model, not measured motion.</p>
+    <p><a href="#cardiac-cycle">Open the full cardiac cycle section</a> for every curve, the pressure-volume loop, heart sounds and other ages.</p>
+    <p class="small">Curves come from a teaching model of a healthy adult and start at 75 beats per minute. Wall and valve motion is a teaching animation applied to a still model, not measured motion.</p>
   </section>
   <section id="quiz" role="tabpanel" aria-labelledby="t-quiz" hidden></section>
   <footer>
@@ -94,6 +101,12 @@
 <script src="anatomy.js"></script>
 <script src="heart-data.js"></script>
 <script src="engine.js"></script>
+<script src="cardiac-cycle/model.js"></script>
+<script src="cardiac-cycle/presets.js"></script>
+<script src="cardiac-cycle/content.js"></script>
+<script src="cardiac-cycle/clock.js"></script>
+<script src="cardiac-cycle/sound.js"></script>
 <script src="app.js"></script>
+<script src="cardiac-cycle/view.js"></script>
 </body>
 </html>

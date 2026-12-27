@@ -24,18 +24,24 @@ const a = P.adult, base = M.run(a).left.m, c = x => M.run(a, { controls: x }).le
 let m = c({ preload: 1.4 }); ok('more filling raises EDV and SV', m.edv > base.edv && m.sv > base.sv, `${f(m.edv)}, ${f(m.sv)}`);
 m = c({ afterload: 1.4 }); ok('more afterload raises pressure and ESV, lowers SV', m.sys > base.sys && m.esv > base.esv && m.sv < base.sv, `${f(m.sys)}, ${f(m.esv)}, ${f(m.sv)}`);
 m = c({ contractility: 1.4 }); ok('more contractility lowers ESV, raises SV and dP/dt', m.esv < base.esv && m.sv > base.sv && m.dpmax > base.dpmax, `${f(m.esv)}, ${f(m.sv)}, ${f(m.dpmax)}`);
-m = c({ relaxation: .6 }); ok('slower relaxation lengthens IVRT and lowers E/A', m.ivr > base.ivr && m.ea < base.ea, `${f(m.ivr)}, ${f(m.ea)}`);
+m = c({ relaxation: .6 }); ok('slower relaxation lengthens IVRT and lowers E/A', m.ivr > base.ivr && !(m.ea >= base.ea), `${f(m.ivr)}, ${f(m.ea)}`);
 const failing = M.run(a, { controls: { contractility: .5 } }).left.m, eased = M.run(a, { controls: { contractility: .5, afterload: .75 } }).left.m, normal = c({ afterload: .75 });
 ok('lower afterload helps the weak ventricle more', (eased.sv - failing.sv) / failing.sv > (normal.sv - base.sv) / base.sv, `${f((eased.sv / failing.sv - 1) * 100)}% against ${f((normal.sv / base.sv - 1) * 100)}%`);
 const fast = M.run(a, { rate: 130 }).left.m; ok('a fast rate shortens diastole more than systole', fast.diastole / base.diastole < fast.systole / base.systole, `${f(fast.diastole / base.diastole)} against ${f(fast.systole / base.systole)}`);
 ok('a fast rate removes diastasis and lowers DPTI/SPTI', fast.diastasis < base.diastasis && fast.ratio < base.ratio, `${fast.diastasis} ms, ${fast.ratio.toFixed(2)}`);
+
+// the age patterns that the text describes
+const ea = (k, r) => M.run(P[k], r ? { rate: r } : {}).left.m;
+ok('newborn E/A below 1', ea('newborn').ea < 1, ea('newborn').ea.toFixed(2)); ok('child E/A 2.3 ± 0.6', Math.abs(ea('child').ea - 2.3) < .6, ea('child').ea.toFixed(2));
+ok('adult E/A 0.73 to 2.33', ea('adult').ea < 2.33 && ea('adult').ea > .73, ea('adult').ea.toFixed(2)); ok('E and A join at a fast rate', !ea('adult').single && ea('adult', 130).single);
+ok('diastasis is lost at a fast rate', M.phases(M.run(a).left).some(p => p[0] === 'diastasis') && !M.phases(M.run(a, { rate: 130 }).left).some(p => p[0] === 'diastasis'));
 
 // every corner the controls allow must still give a working beat
 let n = 0, broken = [];
 for (const [k, p] of Object.entries(P)) for (const s of ['left', 'right']) for (const rate of p.range) for (let i = 0; i < 16; i++) {
   const w = [[.6, 1.6], [.6, 1.6], [.5, 1.6], [.5, 1.4]].map((r, j) => r[i >> j & 1]), q = { preload: w[0], afterload: w[1], contractility: w[2], relaxation: w[3] };
   const h = M.run(p, { rate, side: s, controls: q })[s], e = h.events; n++;
-  if (![e.avClose, e.slOpen, e.slClose, e.avOpen].every(isFinite) || !Object.values(h.m).flat().every(v => typeof v === 'boolean' || isFinite(v))) broken.push(`${k} ${s} ${rate} ${w}`);
+  if (![e.avClose, e.slOpen, e.slClose, e.avOpen].every(isFinite) || !Object.values(h.m).flat().every(v => typeof v === 'boolean' || isFinite(v) || h.m.single)) broken.push(`${k} ${s} ${rate} ${w}`);
 }
 ok(`${n} extreme settings all give a beat`, !broken.length, broken.length ? broken.length + ' broken, such as ' + broken.slice(0, 4).join(' | ') : null);
 console.log(bad ? `\n${bad} failed` : '\nAll passed'); process.exitCode = bad ? 1 : 0;

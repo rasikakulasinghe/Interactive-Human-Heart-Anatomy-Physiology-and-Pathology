@@ -10,8 +10,8 @@ The teaching text and documentation of Interactive Human Heart are licensed unde
 
 | Part of the project | Licence |
 |---|---|
-| Program code: `app.js`, `engine.js`, `theme.js`, `style.css`, the markup in `index.html`, and `tools/` | [MIT](../LICENSE) |
-| Teaching text: the names, descriptions and clinical notes in `anatomy.js`, and the explanatory and quiz wording in `app.js` and `index.html` | CC BY-NC-SA 4.0 |
+| Program code: `app.js`, `engine.js`, `theme.js`, `style.css`, the markup in `index.html`, `tools/`, and `cardiac-cycle/` except `content.js` | [MIT](../LICENSE) |
+| Teaching text: the names, descriptions and clinical notes in `anatomy.js`, all text in `cardiac-cycle/content.js`, and the explanatory and quiz wording in `app.js` and `index.html` | CC BY-NC-SA 4.0 |
 | Documentation: the README and other guides, and the contents of `docs/` | CC BY-NC-SA 4.0 |
 | Heart geometry: `heart-data.js`, `human-heart.glb`, and the heart as it appears in screenshots | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), credited to BodyParts3D |
 | Logo and icons: `logo/` | Not licensed for reuse. Please ask first |
