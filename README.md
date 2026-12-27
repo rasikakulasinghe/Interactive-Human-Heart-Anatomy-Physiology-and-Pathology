@@ -43,7 +43,8 @@ It assumes a working knowledge of cardiac anatomy, the ECG and basic echocardiog
 | Angiographic orientation | RAO 30°, LAO 45° and LAO 45° with 25° cranial angulation |
 | Myocardial segmentation | AHA 17-segment model with a matching bullseye plot [2] |
 | Coronary territories | Nearest-artery map for the LAD, circumflex and right coronary arteries |
-| Cardiac cycle | Seven phases linked to ECG, left ventricular and aortic pressure, and left ventricular volume |
+| Heartbeat | Seven phases linked to ECG, left ventricular and aortic pressure, and left ventricular volume |
+| Cardiac cycle section | Wiggers diagram and pressure-volume loop for the left or right heart, driven by one model and in step with the 3D heart. Controls for heart rate, preload, afterload, contractility, relaxation and breathing. Adult, child, infant and newborn presets. Computer-generated heart sounds, off by default. Notes at three depths with sources, and self-test questions |
 | Conduction system | Schematic pathway from sinoatrial node to Purkinje fibres |
 | Self-assessment | Ten-question quiz on identification and naming |
 | Display | Three colour profiles (Clinic teal, Reading-room graphite, Textbook plum), each in light and dark |
@@ -96,10 +97,11 @@ The app is a set of static files with no build step. GitHub Pages serves it from
 3. **Left ventricular axis.** The long axis was fitted to the centroids of serial cavity slices. The septal centre was set midway between the LAD and posterior descending arteries.
 4. **Segmentation.** AHA segments are assigned from position along the long axis and angle around it. The boundaries are geometric.
 5. **Coronary territories.** Each point in the ventricular wall takes the colour of its nearest artery. Right ventricular branches of the LAD are left out of this calculation. The map does not model perfusion or collaterals.
-6. **Cardiac cycle.** Wall thickening, long-axis shortening and leaflet movement are prescribed animations. Pressure and volume curves are typical adult values for 75 beats per minute.
+6. **Cardiac cycle.** Curves come from a lumped-parameter model of each side of the heart: time-varying elastance chambers, valves with inertia and a three-element Windkessel artery ([`cardiac-cycle/model.js`](cardiac-cycle/model.js)). Each age preset is fitted to sourced values listed in [`cardiac-cycle/presets.js`](cardiac-cycle/presets.js), and `node tools/cycle-check.js` tests the model against them. Wall thickening, long-axis shortening and leaflet movement in 3D are animations that follow the model’s volumes and valve times; they are not measured motion.
 
 ## Limitations
 
+- The cardiac cycle model is for teaching. It has no reflexes, treats the two sides of the heart separately, and does not simulate disease or the fetal circulation. Age presets change the curves and numbers, not the 3D heart. The newborn pulmonary artery pressure is an estimate, and all values and text in the section still need expert review.
 - Interactive Human Heart represents a single adult male heart. It does not show normal variation, and it includes no congenital or acquired disease yet. For now, pathology appears only in the short clinical notes on individual structures and in the teaching exercises.
 - The source meshes are simplified, so fine surface detail such as trabeculation is limited.
 - Each left ventricular papillary muscle serves one mitral leaflet in the source model. In life, the anterolateral and posteromedial muscles each serve both leaflets.
@@ -113,6 +115,8 @@ The app is a set of static files with no build step. GitHub Pages serves it from
 |---|---|
 | `index.html`, `style.css`, `app.js`, `theme.js` | Page and interface. Colour profiles are in `style.css`; `theme.js` stores the choice |
 | `engine.js` | WebGL2 renderer |
+| `cardiac-cycle/` | The cardiac cycle section. `content.js` holds all its teaching text and citations, `presets.js` the values for each age, `model.js` the simulation, `clock.js` the shared beat, `sound.js` the synthetic heart sounds, `view.js` and `cycle.css` the page |
+| `tools/cycle-check.js` | Tests the cardiac cycle model. Needs only Node.js |
 | `anatomy.js` | Structure names, Latin terms and teaching text |
 | `heart-data.js` | Packed geometry (generated) |
 | `human-heart.glb` | Model for other 3D software |
