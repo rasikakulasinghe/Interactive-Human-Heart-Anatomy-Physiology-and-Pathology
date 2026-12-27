@@ -16,6 +16,7 @@ Developed by **Dr Rasika Kulasinghe**
 - [5. Sections and imaging planes](#5-sections-and-imaging-planes)
 - [6. Coronary territories and AHA segments](#6-coronary-territories-and-aha-segments)
 - [7. The heartbeat](#7-the-heartbeat)
+  - [The cardiac cycle section](#the-cardiac-cycle-section)
 - [8. The quiz](#8-the-quiz)
 - [9. Teaching exercises](#9-teaching-exercises)
 - [10. Using the model in other software](#10-using-the-model-in-other-software)
@@ -149,7 +150,7 @@ Combine this with the **Short axis** section and move the plane from base to ape
 Open the **Heartbeat** tab and press **Play**, or use the **Beat** button beside the heart.
 
 - **Step through one beat** moves to any moment. You can also drag along the chart.
-- **Heart rate** runs from 20 to 140 per minute. The whole cycle is scaled evenly; in life, diastole shortens more than systole as the rate rises.
+- **Heart rate** runs from 45 to 150 per minute. As the rate rises, diastole shortens more than systole and diastasis disappears.
 - **Watch in…** opens a view suited to the movement you want to study.
 - **Reset to rest** returns the heart to its original position.
 
@@ -165,9 +166,28 @@ Open the **Heartbeat** tab and press **Play**, or use the **Beat** button beside
 
 ![Ejection in the four-chamber section](images/heartbeat.jpg)
 
-The example curves show a left ventricular volume falling from 120 to 50 ml: a stroke volume of 70 ml and an ejection fraction of 58%. These are typical teaching values. The resting cavity of the model itself measures 98 ml.
+The curves come from a teaching model of a healthy adult, whose left ventricle empties from about 120 to 50 ml. The resting cavity of the 3D heart itself measures 98 ml.
 
 Labels are hidden during playback. Pause to bring them back.
+
+### The cardiac cycle section
+
+Choose **Cardiac cycle** at the top of the panel, or open the page address with `#cardiac-cycle` at the end. The heart, the curves and the loop all move together. On a phone the heart stays in view above the curves.
+
+![The cardiac cycle section](images/cardiac-cycle.jpg)
+
+- **Essentials, Clinical, Specialist** sets the depth of the notes, and how many curves and numbers are shown.
+- **Age, Side, Speed** choose the preset, the left or right heart, and slow motion.
+- **Wiggers diagram.** Drag across it to move through the beat, and read each value below it. The buttons above it add or remove curves. **Low pressures** enlarges the scale to show the a, c and v waves. **Supply and demand** shades the DPTI and SPTI areas (Clinical and Specialist, left heart).
+- **Phases** jumps to any of the seven phases and explains it.
+- **Pressure-volume loop** shows the present loop, with the normal loop dashed once you change something.
+- **Change the heart** alters heart rate, preload, afterload, contractility, relaxation and breathing. A box explains what follows, and the table compares it with normal. **Reset** goes back to normal.
+- **Sound** is off until you press it. The sounds are computer-generated, not recorded. S3 and S4 can be added.
+- **Notes, Test yourself and Sources** are at the end.
+
+Try this: lower **Contractility** to 50%, then lower **Afterload**, and watch stroke volume. Then do the same from normal contractility. The weak ventricle gains more.
+
+The curves come from a simple model, not from patients. It has no reflexes and does not link the two sides of the heart. The 3D heart stays an adult heart at every age.
 
 ## 8. The quiz
 

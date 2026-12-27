@@ -124,7 +124,7 @@ window.HeartEngine = function (canvas) {
     if (m.m != null) vb(2, m.m, m.n * 4, 3, gl.BYTE, true, 4);
     const e = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, e); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, bin.subarray(m.i, m.i + m.c * 2), gl.STATIC_DRAW);
     const it = items.get(m.k);
-    return { k: m.k, v, c: m.c, id: i + 1, kind: m.k === 'vent' ? 1 : /^(aao|arch|dao|bca|lcc|lsa|pt|lpa|rpa|svc|rbv|lbv|ivc|[lr][si]pv)$/.test(m.k) ? 3 : KIND[it.g], col: it ? hex(it.c) : [1, 1, 1], morph: m.m != null ? (/^(av|pv)/.test(m.k) ? 2 : 1) : 0 };
+    return { k: m.k, v, c: m.c, id: i + 1, kind: m.k === 'vent' ? 1 : /^(aao|arch|dao|bca|lcc|lsa|pt|lpa|rpa|svc|rbv|lbv|ivc|[lr][si]pv)$/.test(m.k) ? 3 : KIND[it.g], col: it ? hex(it.c) : [1, 1, 1], morph: m.m != null ? (/^av/.test(m.k) ? 2 : /^pv/.test(m.k) ? 4 : /^(tv|pr)/.test(m.k) ? 3 : 1) : 0 };
   });
   gl.bindVertexArray(null);
   const REG = ['lv', 'rv', 'ivs'], idOf = {}, keyOf = {}; parts.forEach(p => { if (p.k !== 'vent') { idOf[p.k] = p.id; keyOf[p.id] = p.k; } }); REG.forEach((k, i) => { idOf[k] = 250 + i; keyOf[250 + i] = k; });
@@ -139,7 +139,7 @@ window.HeartEngine = function (canvas) {
   gl.uniform3fv(U.uRegCol, REG.flatMap(() => hex('#a63d36')));
 
   const S = { // everything the page can change
-    cam: { az: -8, el: 4, dist: 46, pan: [0, 0] }, show: {}, ghost: {}, hi: null, mode: 0, plane: null, beat: [0, 0, 0, 0], morph: [0, 0], t: -1, bg: [1, 1, 1], dark: false, aha: new Array(51).fill(.6)
+    cam: { az: -8, el: 4, dist: 46, pan: [0, 0] }, show: {}, ghost: {}, hi: null, mode: 0, plane: null, beat: [0, 0, 0, 0], morph: [0, 0, 0, 0], t: -1, bg: [1, 1, 1], dark: false, aha: new Array(51).fill(.6)
   };
   for (const k in idOf) S.show[k] = true;
 

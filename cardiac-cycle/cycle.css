@@ -1,0 +1,55 @@
+/* Cardiac cycle section. Colours come from the profile in style.css; only the atrial colour is added here. */
+:root{--atr:light-dark(#1b5fa6,#8fc1ff)}
+:root[data-profile=graphite]{--atr:#8fc1ff}
+#sections{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:8px;background:var(--pan2)}
+#sections a{display:grid;place-content:center;min-height:44px;padding:4px 10px;border-radius:6px;text-align:center;text-decoration:none;color:var(--on)}
+#sections a[aria-current]{background:var(--pacc);color:var(--on-pacc);font-weight:700}
+#looks{display:none;top:0}
+/* the section takes the wider side of the page, and the tools for exploring step aside */
+body.cycle{grid-template-columns:minmax(280px,1fr) minmax(480px,min(58vw,920px))}
+body.cycle #scenes,body.cycle #views,body.cycle #lab,body.cycle #play2,body.cycle aside>nav,body.cycle #info,body.cycle #parts,body.cycle #cut,body.cycle #beat,body.cycle #quiz{display:none}
+body.cycle #looks{display:flex}body.cycle #tools{bottom:16px}
+#cycle{container-type:inline-size;font-variant-numeric:lining-nums}
+#cycle h3{font:600 21px/1.15 Alegreya,Georgia,serif;margin:26px 0 8px}
+#cycle h4{font:700 18px/1.2 "Alegreya Sans",sans-serif;margin:0 0 4px}
+#cycle .card{background:var(--pan2);border-radius:6px;padding:12px 14px;margin:10px 0}#cycle .card p{margin:6px 0}
+#cycle .src{font-size:15px;color:var(--soft)}#cycle .src a{display:inline-block;padding:2px 5px}
+#cycle .check{font-weight:700}
+#cycle ul{padding-left:20px;margin:6px 0}#cycle li{margin:5px 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.seg{display:flex;gap:6px}#cbreath{flex:1}.seg button{flex:1;padding:6px 8px;line-height:1.15}.seg small{display:block;font-size:14px;opacity:.85}
+.crow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.cset{margin:12px 0 0;align-items:end}.cset label{flex:1 1 130px}.cset label:first-child{flex:2 1 240px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}.chips button{padding:4px 12px}
+.cplayer{position:sticky;top:-20px;z-index:3;background:var(--pan);margin:12px -22px 0;padding:10px 22px 6px;border-bottom:1px solid var(--rule)}
+.cplayer .crow{flex-wrap:nowrap}#cplay{min-width:78px}#csound{white-space:nowrap}
+#cnow{flex:1;margin:0;line-height:1.2}#cnow b,#cnow span{display:block}#cnow span{font-size:15px;color:var(--soft);font-variant-numeric:lining-nums tabular-nums}
+.cchart{display:block;width:100%;touch-action:pan-y;overflow:visible}#cwig{cursor:ew-resize}
+.cchart text{font-size:14px;fill:var(--on)}.cchart .tick{font-size:13px;fill:var(--soft)}.cchart .tick.on{fill:var(--on)}.cchart .num{font-weight:700}.cchart .in{fill:var(--pan);font-size:13px;font-weight:700}
+.cchart path,.cchart line{fill:none;stroke:var(--on);stroke-width:2.2;stroke-linejoin:round}
+.cchart .grid{stroke:var(--on);stroke-width:1;opacity:.13}.cchart .thin{stroke-width:1.5}
+.cchart .band{fill:transparent}.cchart .band.alt{fill:var(--on);opacity:.065}
+.cchart path.art{stroke:var(--aorta)}.cchart path.vent{stroke:var(--lv)}.cchart path.atr{stroke:var(--atr)}.cchart path.volu{stroke:var(--vol)}
+.cchart text.art{fill:var(--aorta)}.cchart text.vent,.cchart tspan.vent{fill:var(--lv)}.cchart text.atr,.cchart tspan.atr{fill:var(--atr)}.cchart tspan.volu{fill:var(--vol)}.cchart .wave{font-weight:700;font-size:17px}
+.cchart .open.art{fill:var(--aorta)}.cchart .open.atr{fill:var(--atr)}.cchart .shut{stroke-width:1.5;stroke-dasharray:3 4;opacity:.5}
+.cchart path.demand{fill:var(--lv);stroke:none;opacity:.28}.cchart path.supply{fill:var(--aorta);stroke:none;opacity:.24}
+.cchart #ccur{stroke-width:1.5}
+.cchart .loop{stroke:var(--lv);stroke-width:3}.cchart .ghost{stroke:var(--soft);stroke-dasharray:5 5;stroke-width:2}
+.cchart .espvr,.cchart .edpvr{stroke-width:1.5;opacity:.75}.cchart .ea{stroke-width:1.5;stroke-dasharray:2 4}
+.cchart .mark{fill:var(--pan);stroke:var(--on);stroke-width:2}#cdot{fill:var(--on);stroke:var(--pan);stroke-width:2}
+#cread{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:10px 0}
+#cread div{background:var(--pan2);border-radius:6px;padding:6px 10px;border-left:4px solid var(--c,var(--on))}#cread .art{--c:var(--aorta)}#cread .vent{--c:var(--lv)}#cread .atr{--c:var(--atr)}#cread .volu{--c:var(--vol)}
+#cread dt{font-size:15px;line-height:1.15;color:var(--soft)}#cread dd{margin:0;font-weight:700;font-size:19px;font-variant-numeric:lining-nums tabular-nums}#cread small{font-weight:400;font-size:14px}
+.split{display:flex;border-radius:6px;overflow:hidden;font-size:15px}.split span{padding:5px 8px;white-space:nowrap;overflow:hidden}.split span:first-child{background:var(--pacc);color:var(--on-pacc)}.split span:last-child{flex:1;background:var(--pan2)}
+#csteps{list-style:none;padding:0!important;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}#csteps li{margin:0}#csteps button{width:100%;height:100%;text-align:left;line-height:1.15;padding:6px 10px}#csteps button[aria-current]{background:var(--pacc);color:var(--on-pacc);border-color:var(--pacc)}
+#cphase{min-height:190px}.valves{display:flex;flex-wrap:wrap;gap:8px}.valves span{border:2px solid var(--on);border-radius:20px;padding:1px 12px;font-size:16px}.valves .open{background:var(--on);color:var(--pan)}
+#cnum{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums}#cnum caption{text-align:left;color:var(--soft);font-size:16px;padding:8px 0}#cnum th{text-align:left;font-weight:400;padding:6px 8px 6px 0}#cnum thead th{font-weight:700}#cnum td,#cnum thead th+th{text-align:right;padding:6px 8px;white-space:nowrap}#cnum tr{border-top:1px solid var(--rule)}#cnum thead tr{border:0}#cnum .moved td:last-child{font-weight:700;color:var(--link)}#cnum .moved td:last-child::before{content:"→ "}
+#cycle .opts{display:grid;gap:8px}#cycle .opts button{text-align:left}#cycle button.good{background:var(--pacc);border-color:var(--pacc);color:var(--on-pacc)}#cycle button.good::before{content:"✓ "}#cycle button.bad{border:2px dashed var(--aorta)}#cycle button.bad::before{content:"✗ "}
+#cquiz .crow{margin-top:10px}#cycle li:focus{outline:3px solid var(--focus);outline-offset:2px}
+@container(min-width:640px){.cpair{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}}
+@media(max-width:860px){
+  /* the heart stays in view above the curves */
+  body.cycle{display:block}body.cycle #stage{height:34vh;height:34svh;min-height:220px;z-index:4;border-bottom:1px solid var(--edge)}
+  .cplayer{top:max(34svh,220px);margin:12px -16px 0;padding:8px 16px 4px}
+  body.cycle #labels,body.cycle #leads{display:none}
+}

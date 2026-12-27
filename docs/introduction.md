@@ -47,7 +47,7 @@ Models of congenital and acquired disease are not included yet. For now, patholo
 | Volumes and wall thickness | Measured on that mesh | Describing this model only |
 | AHA segments | Computed from geometry | Learning orientation and numbering |
 | Coronary territories | Nearest artery in this heart | Discussing typical supply, not predicting it |
-| Pressure and volume curves | Typical adult values | Learning sequence and timing |
+| Pressure and volume curves | Teaching model fitted to published values for four ages | Learning sequence, timing and the direction of change |
 | Wall and valve motion | Prescribed animation | Learning sequence, not mechanics |
 | Conduction system | Drawn schematically | General course only |
 | Clinical notes | Written for Interactive Human Heart, not independently reviewed | Prompts for study, to be checked against guidelines |
