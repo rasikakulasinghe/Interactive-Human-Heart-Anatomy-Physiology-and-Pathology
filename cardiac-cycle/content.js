@@ -91,6 +91,17 @@ root.CYCLE_PHASES = {
   }
 };
 
+// ---------- labels on the Wiggers diagram, by phase: [moment, words]. The model gives the position and any value.
+root.CYCLE_EVENTS = {
+  contraction: [['avClose', '{AV} valve shuts'], ['slOpen', '{SL} valve opens'], ['edv', 'End-diastolic volume']],
+  rapid: [['slOpen', '{SL} valve opens'], ['peak', 'Peak pressure']],
+  reduced: [['peak', 'Peak pressure'], ['slClose', '{SL} valve shuts'], ['esv', 'End-systolic volume']],
+  relaxation: [['slClose', '{SL} valve shuts'], ['avOpen', '{AV} valve opens'], ['esv', 'Volume stays the same']],
+  filling: [['avOpen', '{AV} valve opens'], ['fill', 'Filling starts']],
+  diastasis: [['restP', 'Pressures nearly equal'], ['restV', 'Filling almost stops']],
+  atrial: [['avClose', '{AV} valve shuts'], ['edv', 'End-diastolic volume']]
+};
+
 // ---------- what each control does and what to look for
 root.CYCLE_CONTROLS = {
   rate: {

@@ -178,8 +178,9 @@ Choose **Cardiac cycle** at the top of the panel, or open the page address with 
 
 - **Essentials, Clinical, Specialist** sets the depth of the notes, and how many curves and numbers are shown.
 - **Age, Side, Speed** choose the preset, the left or right heart, and slow motion.
-- **Wiggers diagram.** Drag across it to move through the beat, and read each value below it. The buttons above it add or remove curves. **Low pressures** enlarges the scale to show the a, c and v waves. **Supply and demand** shades the DPTI and SPTI areas (Clinical and Specialist, left heart).
-- **Phases** jumps to any of the seven phases and explains it.
+- **Wiggers diagram.** The phases are named across the top in two colours, one for systole and one for diastole; where a name does not fit, its number is shown. The current phase stands out and the rest of each curve is faded. When the beat is paused, or playing at a quarter speed or slower, labels mark what happens in that phase, such as a valve opening or the peak pressure. Drag across it to move through the beat, and read each value further down. The buttons above it add or remove curves. **Low pressures** enlarges the scale to show the a, c and v waves. **Supply and demand** shades the DPTI and SPTI areas (Clinical and Specialist, left heart).
+- **Next phase** and **Previous phase**, beside the time slider, move through the beat one phase at a time. The box under the diagram explains the current phase. The **Phases** list jumps straight to any of the seven, numbered from the start of systole.
+- **Hide 3D heart** (phones and narrow windows) gives its space to the diagram and the explanation.
 - **Pressure-volume loop** shows the present loop, with the normal loop dashed once you change something.
 - **Change the heart** alters heart rate, preload, afterload, contractility, relaxation and breathing. A box explains what follows, and the table compares it with normal. **Reset** goes back to normal.
 - **Sound** is off until you press it. The sounds are computer-generated, not recorded. S3 and S4 can be added.

@@ -44,7 +44,7 @@ It assumes a working knowledge of cardiac anatomy, the ECG and basic echocardiog
 | Myocardial segmentation | AHA 17-segment model with a matching bullseye plot [2] |
 | Coronary territories | Nearest-artery map for the LAD, circumflex and right coronary arteries |
 | Heartbeat | Seven phases linked to ECG, left ventricular and aortic pressure, and left ventricular volume |
-| Cardiac cycle section | Wiggers diagram and pressure-volume loop for the left or right heart, driven by one model and in step with the 3D heart. Controls for heart rate, preload, afterload, contractility, relaxation and breathing. Adult, child, infant and newborn presets. Computer-generated heart sounds, off by default. Notes at three depths with sources, and self-test questions |
+| Cardiac cycle section | Wiggers diagram and pressure-volume loop for the left or right heart, driven by one model and in step with the 3D heart. The current phase is highlighted on every curve, with its events labelled and a phase-by-phase mode. Controls for heart rate, preload, afterload, contractility, relaxation and breathing. Adult, child, infant and newborn presets. Computer-generated heart sounds, off by default. Notes at three depths with sources, and self-test questions |
 | Conduction system | Schematic pathway from sinoatrial node to Purkinje fibres |
 | Self-assessment | Ten-question quiz on identification and naming |
 | Display | Three colour profiles (Clinic teal, Reading-room graphite, Textbook plum), each in light and dark |

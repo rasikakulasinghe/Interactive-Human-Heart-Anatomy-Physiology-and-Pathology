@@ -1,6 +1,6 @@
-/* Cardiac cycle section. Colours come from the profile in style.css; only the atrial colour is added here. */
-:root{--atr:light-dark(#1b5fa6,#8fc1ff)}
-:root[data-profile=graphite]{--atr:#8fc1ff}
+/* Cardiac cycle section. Colours come from the profile in style.css; added here: the atrial colour, and one colour family each for systole and diastole. */
+:root{--atr:light-dark(#1b5fa6,#8fc1ff);--sys:light-dark(#9a4a12,#f0b088);--dia:light-dark(#2b5488,#a9c8f0);--on-fam:light-dark(#fff,#1a1716)}
+:root[data-profile=graphite]{--atr:#8fc1ff;--sys:#f0b088;--dia:#a9c8f0;--on-fam:#1a1716}
 #sections{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 14px;border-radius:8px;background:var(--pan2)}
 #sections a{display:grid;place-content:center;min-height:44px;padding:4px 10px;border-radius:6px;text-align:center;text-decoration:none;color:var(--on)}
 #sections a[aria-current]{background:var(--pacc);color:var(--on-pacc);font-weight:700}
@@ -25,10 +25,16 @@ body.cycle #looks{display:flex}body.cycle #tools{bottom:16px}
 .cplayer .crow{flex-wrap:nowrap}#cplay{min-width:78px}#csound{white-space:nowrap}
 #cnow{flex:1;margin:0;line-height:1.2}#cnow b,#cnow span{display:block}#cnow span{font-size:15px;color:var(--soft);font-variant-numeric:lining-nums tabular-nums}
 .cchart{display:block;width:100%;touch-action:pan-y;overflow:visible}#cwig{cursor:ew-resize}
-.cchart text{font-size:14px;fill:var(--on)}.cchart .tick{font-size:13px;fill:var(--soft)}.cchart .tick.on{fill:var(--on)}.cchart .num{font-weight:700}.cchart .in{fill:var(--pan);font-size:13px;font-weight:700}
+.cchart text{font-size:14px;fill:var(--on)}.cchart .tick{font-size:13px;fill:var(--soft)}.cchart .tick.on{fill:var(--on)}.cchart .in{fill:var(--pan);font-size:13px;font-weight:700}
 .cchart path,.cchart line{fill:none;stroke:var(--on);stroke-width:2.2;stroke-linejoin:round}
 .cchart .grid{stroke:var(--on);stroke-width:1;opacity:.13}.cchart .thin{stroke-width:1.5}
-.cchart .band{fill:transparent}.cchart .band.alt{fill:var(--on);opacity:.065}
+.sys{--fam:var(--sys)}.dia{--fam:var(--dia)}
+.cchart .band{fill:var(--fam);opacity:.06}.cchart .band.alt{opacity:.12}.cchart .band.now{opacity:.24}
+.cchart .fam{fill:var(--fam)}.cchart .famname{fill:var(--on-fam);font-weight:700}
+.cchart .tab{fill:color-mix(in srgb,var(--fam) 22%,var(--pan))}.cchart .tab.now,.cchart .pill{fill:var(--fam)}.cchart path.tip{fill:var(--fam);stroke:none}
+.cchart .name{font-weight:700}.cchart .name.now{fill:var(--on-fam)}
+.cchart .faded{opacity:.38}
+.cchart .call{fill:var(--pan2);stroke:var(--on);stroke-width:1}.cchart .calltext{font-weight:700}.cchart line.lead{stroke-width:1.2}
 .cchart path.art{stroke:var(--aorta)}.cchart path.vent{stroke:var(--lv)}.cchart path.atr{stroke:var(--atr)}.cchart path.volu{stroke:var(--vol)}
 .cchart text.art{fill:var(--aorta)}.cchart text.vent,.cchart tspan.vent{fill:var(--lv)}.cchart text.atr,.cchart tspan.atr{fill:var(--atr)}.cchart tspan.volu{fill:var(--vol)}.cchart .wave{font-weight:700;font-size:17px}
 .cchart .open.art{fill:var(--aorta)}.cchart .open.atr{fill:var(--atr)}.cchart .shut{stroke-width:1.5;stroke-dasharray:3 4;opacity:.5}
@@ -36,20 +42,26 @@ body.cycle #looks{display:flex}body.cycle #tools{bottom:16px}
 .cchart #ccur{stroke-width:1.5}
 .cchart .loop{stroke:var(--lv);stroke-width:3}.cchart .ghost{stroke:var(--soft);stroke-dasharray:5 5;stroke-width:2}
 .cchart .espvr,.cchart .edpvr{stroke-width:1.5;opacity:.75}.cchart .ea{stroke-width:1.5;stroke-dasharray:2 4}
-.cchart .mark{fill:var(--pan);stroke:var(--on);stroke-width:2}#cdot{fill:var(--on);stroke:var(--pan);stroke-width:2}
+.cchart .mark{fill:var(--pan);stroke:var(--on);stroke-width:1.6}.cchart .mark.on{stroke-width:2.4}#cdot{fill:var(--on);stroke:var(--pan);stroke-width:2}
 #cread{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:6px;margin:10px 0}
 #cread div{background:var(--pan2);border-radius:6px;padding:6px 10px;border-left:4px solid var(--c,var(--on))}#cread .art{--c:var(--aorta)}#cread .vent{--c:var(--lv)}#cread .atr{--c:var(--atr)}#cread .volu{--c:var(--vol)}
 #cread dt{font-size:15px;line-height:1.15;color:var(--soft)}#cread dd{margin:0;font-weight:700;font-size:19px;font-variant-numeric:lining-nums tabular-nums}#cread small{font-weight:400;font-size:14px}
-.split{display:flex;border-radius:6px;overflow:hidden;font-size:15px}.split span{padding:5px 8px;white-space:nowrap;overflow:hidden}.split span:first-child{background:var(--pacc);color:var(--on-pacc)}.split span:last-child{flex:1;background:var(--pan2)}
-#csteps{list-style:none;padding:0!important;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}#csteps li{margin:0}#csteps button{width:100%;height:100%;text-align:left;line-height:1.15;padding:6px 10px}#csteps button[aria-current]{background:var(--pacc);color:var(--on-pacc);border-color:var(--pacc)}
-#cphase{min-height:190px}.valves{display:flex;flex-wrap:wrap;gap:8px}.valves span{border:2px solid var(--on);border-radius:20px;padding:1px 12px;font-size:16px}.valves .open{background:var(--on);color:var(--pan)}
+.split{display:flex;border-radius:6px;overflow:hidden;font-size:15px}.split span{padding:5px 8px;white-space:nowrap;overflow:hidden}.split span:first-child{background:var(--sys);color:var(--on-fam)}.split span:last-child{flex:1;background:var(--dia);color:var(--on-fam)}
+#csteps{display:grid;gap:12px}.family{border-left:5px solid var(--fam);padding-left:10px}#csteps ol{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:6px}#csteps li{margin:0}#csteps button{width:100%;height:100%;text-align:left;line-height:1.15;padding:6px 10px}#csteps button[aria-current]{background:var(--fam);color:var(--on-fam);border-color:var(--fam)}
+.chead{justify-content:space-between;margin:26px 0 8px}#cycle .chead h3{margin:0}#cheart{display:none}
+.cstep{display:flex;gap:10px;align-items:center;margin-top:4px}.cstep input{flex:1;min-width:0}.cstep button{white-space:nowrap}#cphase h4 small{font-weight:700;font-size:14px;margin-left:6px;padding:1px 8px;border-radius:4px;background:var(--fam);color:var(--on-fam)}
+#cwig{scroll-margin-top:126px}
+.valves{display:flex;flex-wrap:wrap;gap:8px}.valves span{border:2px solid var(--on);border-radius:20px;padding:1px 12px;font-size:16px}.valves .open{background:var(--on);color:var(--pan)}
 #cnum{width:100%;border-collapse:collapse;font-variant-numeric:lining-nums tabular-nums}#cnum caption{text-align:left;color:var(--soft);font-size:16px;padding:8px 0}#cnum th{text-align:left;font-weight:400;padding:6px 8px 6px 0}#cnum thead th{font-weight:700}#cnum td,#cnum thead th+th{text-align:right;padding:6px 8px;white-space:nowrap}#cnum tr{border-top:1px solid var(--rule)}#cnum thead tr{border:0}#cnum .moved td:last-child{font-weight:700;color:var(--link)}#cnum .moved td:last-child::before{content:"→ "}
 #cycle .opts{display:grid;gap:8px}#cycle .opts button{text-align:left}#cycle button.good{background:var(--pacc);border-color:var(--pacc);color:var(--on-pacc)}#cycle button.good::before{content:"✓ "}#cycle button.bad{border:2px dashed var(--aorta)}#cycle button.bad::before{content:"✗ "}
 #cquiz .crow{margin-top:10px}#cycle li:focus{outline:3px solid var(--focus);outline-offset:2px}
-@container(min-width:640px){.cpair{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}}
+@container(min-width:640px){#csteps{grid-template-columns:3fr 4fr}#csteps ol{grid-template-columns:repeat(2,1fr)}.cpair{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}}
 @media(max-width:860px){
   /* the heart stays in view above the curves */
-  body.cycle{display:block}body.cycle #stage{height:34vh;height:34svh;min-height:220px;z-index:4;border-bottom:1px solid var(--edge)}
-  .cplayer{top:max(34svh,220px);margin:12px -16px 0;padding:8px 16px 4px}
+  body.cycle{display:block}body.cycle #stage{height:26vh;height:26svh;min-height:190px;z-index:4;border-bottom:1px solid var(--edge)}
+  .cplayer{top:max(26svh,190px);margin:12px -16px 0;padding:8px 16px 4px}
+  #cheart{display:block}#cwig{scroll-margin-top:calc(max(26svh,190px) + 118px)}
+  body.cycle.noheart #stage{display:none}.noheart .cplayer{top:0}.noheart #cwig{scroll-margin-top:118px}
+  .cstep span{display:none}#cnow b{font-size:15px;line-height:1.15}
   body.cycle #labels,body.cycle #leads{display:none}
 }
